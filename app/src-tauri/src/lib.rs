@@ -675,12 +675,12 @@ mod test_complet {
             .map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.ends_with(".jar")).collect();
         let latest = std::fs::read_to_string(game_dir.join("logs").join("latest.log")).unwrap_or_default()
             + &std::fs::read_to_string(game_dir.join("logs").join("debug.log")).unwrap_or_default();
-        println!("----- lignes du journal qui parlent de mods -----");
-        for l in log.lines().chain(latest.lines()).filter(|l| l.contains(".jar") && (l.contains("mods") || l.contains("Found")) || l.contains("Mod List") || l.to_lowercase().contains("sodium")).take(80) {
-            println!("{}", &l[..l.len().min(220)]);
-        }
+        // NeoForge note « Found mod file "<nom>" » pour chaque mod (Sodium se renomme, d'où la recherche par nom court).
+        let all = (log.clone() + &latest).to_lowercase();
+        let found: Vec<&str> = all.lines().filter(|l| l.contains("found mod file")).collect();
         for j in &jars {
-            assert!(log.contains(j.as_str()) || latest.contains(j.as_str()), "{j} n'apparaît pas dans les journaux de NeoForge");
+            let short = j.to_lowercase().split(['-', '_']).next().unwrap_or_default().to_string();
+            assert!(found.iter().any(|l| l.contains(&short)), "{j} n'a pas été chargé par NeoForge");
         }
         step(&format!("{} mod(s) chargé(s) sans erreur : {jars:?}", jars.len()));
         step("Le jeu a démarré et chargé ses ressources avec NeoForge et les mods");
