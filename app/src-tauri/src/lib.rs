@@ -667,6 +667,16 @@ mod test_complet {
         let _ = child.kill();
         println!("----- fin du journal du jeu -----\n{}", tail(&log, 60));
         assert!(ok, "Le jeu n'a pas fini de charger à temps");
+        for bad in ["Mod loading has failed", "ModLoadingException", "Failed to load mod", "LoadingFailedException"] {
+            assert!(!log.contains(bad), "NeoForge signale un mod qui ne se charge pas : « {bad} »");
+        }
+        // Chaque mod du dossier mods/ doit apparaître dans le journal de NeoForge.
+        let jars: Vec<String> = std::fs::read_dir(game_dir.join("mods")).unwrap().flatten()
+            .map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.ends_with(".jar")).collect();
+        for j in &jars {
+            assert!(log.contains(j.as_str()), "{j} n'apparaît pas dans le journal de NeoForge");
+        }
+        step(&format!("{} mod(s) chargé(s) sans erreur : {jars:?}", jars.len()));
         step("Le jeu a démarré et chargé ses ressources avec NeoForge et les mods");
     }
 }
