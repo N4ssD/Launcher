@@ -225,6 +225,9 @@ function toast(msg, ms = 6000, title = "Oups", type) {
   return n;
 }
 
+/** Change un texte seulement s'il est différent (évite de redessiner pour rien). */
+function setText(e, t) { if (e.textContent !== t) e.textContent = t; }
+
 function mb(bytes) {
   return bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + " Go" : Math.max(1, Math.round(bytes / 1e6)) + " Mo";
 }
@@ -358,13 +361,12 @@ async function loadPack() {
     const p = r.pack;
     document.title = p.name;
     lsSet("nom-serveur", p.name);
-    $("brand-name").textContent = p.name;
-    $("hero-name").textContent = p.name;
+    setText($("brand-name"), p.name);
+    setText($("hero-name"), p.name);
     $("chip-mc").textContent = `NEOFORGE ${p.minecraft}`;
     $("chip-pack").textContent = p.version ? `MODPACK v${p.version}` : "MODPACK";
     $("news-title").textContent = p.version ? `NOUVEAUTÉS v${p.version}` : "NOUVEAUTÉS";
     const ul = $("news-list");
-    ul.innerHTML = "";
     renderChangelog(p);
     state.event = p.event || null;
     renderEvent();
@@ -374,7 +376,12 @@ async function loadPack() {
     const latest = (p.changelog && p.changelog[0]) || null;
     const items = ((p.news && p.news.length ? p.news : latest ? latest.items : []) || []).slice(0, 3);
     if (!items.length) items.push({ type: "info", text: "Rien de nouveau pour l'instant" });
-    items.forEach((n, i) => {
+    // Même liste qu'avant : on ne la redessine pas (sinon son animation se rejoue et elle clignote).
+    const newsKey = JSON.stringify(items);
+    const newsChanged = newsKey !== state.newsKey;
+    state.newsKey = newsKey;
+    if (newsChanged) ul.innerHTML = "";
+    if (newsChanged) items.forEach((n, i) => {
       const li = document.createElement("li");
       li.style.animationDelay = 380 + i * 90 + "ms";
       const b = document.createElement("b");
@@ -421,8 +428,11 @@ async function refreshServer() {
   $("server-text").textContent = s.online ? `Serveur en ligne · ${s.players} / ${s.max} joueurs` : "Serveur hors ligne";
   $("chip-ping").textContent = s.online ? `PING ${s.ping_ms} ms` : "PING —";
   const heads = $("heads");
-  heads.innerHTML = "";
   const sample = (s.online && s.sample) || [];
+  const headsKey = JSON.stringify([sample.map((p) => p.name), s.players]);
+  if (headsKey === state.headsKey) return;
+  state.headsKey = headsKey;
+  heads.innerHTML = "";
   $("players").classList.toggle("hidden", !sample.length);
   sample.slice(0, 8).forEach((pl) => {
     const img = new Image();
@@ -637,17 +647,16 @@ function renderEvent() {
   const end = ev.end ? new Date(ev.end) : start ? new Date(start.getTime() + 3 * 3600e3) : null;
   const now = new Date();
   if (end && now > end) return box.classList.add("hidden");
-  $("event-title").textContent = ev.title;
-  $("event-desc").textContent = ev.text || "";
+  setText($("event-title"), ev.title);
+  setText($("event-desc"), ev.text || "");
   const when = $("event-when");
-  when.classList.remove("live");
   if (start && now < start) {
     const m = Math.round((start - now) / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
-    when.textContent = "dans " + (d ? `${d} j ${h} h` : h ? `${h} h ${mm} min` : `${Math.max(1, mm)} min`);
-  } else if (start) {
-    when.textContent = "EN COURS";
-    when.classList.add("live");
-  } else when.textContent = "";
+    setText(when, "dans " + (d ? `${d} j ${h} h` : h ? `${h} h ${mm} min` : `${Math.max(1, mm)} min`));
+  } else if (start) setText(when, "EN COURS");
+  else setText(when, "");
+  // toggle (et non retirer puis remettre) : sinon l'animation « EN COURS » repart de zéro et clignote.
+  when.classList.toggle("live", !!start && now >= start);
   when.classList.toggle("hidden", !when.textContent);
   box.classList.remove("hidden");
 }
@@ -665,6 +674,9 @@ function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return n
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
 
 function renderChangelog(p) {
+  const clKey = JSON.stringify([p.changelog, p.news, p.version]);
+  if (clKey === state.changelogKey) return;
+  state.changelogKey = clKey;
   let releases = (p.changelog || []).filter((r) => r && (r.items || []).length);
   if (!releases.length && (p.news || []).length) releases = [{ version: p.version, date: "", title: "Dernière mise à jour", items: p.news }];
   const tl = $("timeline");
@@ -1120,6 +1132,52 @@ function endTour() {
 $("tour-next").addEventListener("click", () => { if (++tourIdx >= tourSteps.length) return endTour(); showTourStep(); });
 $("tour-skip").addEventListener("click", endTour);
 
+/* Réglages : rubriques à gauche */
+document.querySelectorAll(".set-tab").forEach((t) => t.addEventListener("click", () => {
+  sfx.click();
+  document.querySelectorAll(".set-tab").forEach((x) => x.classList.toggle("active", x === t));
+  document.querySelectorAll(".set-sec").forEach((s) => s.classList.toggle("active", s.dataset.sec === t.dataset.sec));
+}));
+
+/** Remplace un menu déroulant par des boutons. Le <select> reste (caché) et garde la valeur : le reste du code ne change pas. */
+const SWATCH = { laiton: "#E9B44C", cuivre: "#E0834F", nuit: "#6FA8FF", emeraude: "#3DD68C" };
+function enhanceSelect(sel) {
+  const seg = document.createElement("div");
+  const sw = sel.classList.contains("swatches");
+  seg.className = "seg" + (sw ? " swatch-set" : "");
+  seg.setAttribute("role", "radiogroup");
+  seg.setAttribute("aria-label", sel.getAttribute("aria-label") || "");
+  for (const o of sel.options) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.v = o.value;
+    b.setAttribute("role", "radio");
+    if (sw) { b.style.setProperty("--sw", SWATCH[o.value] || "#888"); b.title = o.textContent; b.setAttribute("aria-label", o.textContent); }
+    else b.textContent = o.textContent;
+    b.addEventListener("click", () => {
+      if (sel.value === o.value) return;
+      sel.value = o.value;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      sync();
+    });
+    seg.appendChild(b);
+  }
+  const sync = () => {
+    seg.querySelectorAll("button").forEach((b) => { const on = b.dataset.v === sel.value; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    seg.classList.toggle("disabled", sel.disabled);
+  };
+  sel.classList.add("enhanced");
+  sel.after(seg);
+  sel.addEventListener("change", sync);
+  // Le code peut changer la valeur ou désactiver le menu sans événement : on resynchronise régulièrement quand c'est visible.
+  new MutationObserver(sync).observe(sel, { attributes: true, attributeFilter: ["disabled"] });
+  enhanced.push(sync);
+  sync();
+}
+const enhanced = [];
+document.querySelectorAll("#view-settings select.select").forEach(enhanceSelect);
+const syncEnhanced = () => enhanced.forEach((f) => f());
+
 /** Échap ferme la fenêtre ouverte du dessus (le règlement seulement s'il est déjà accepté). */
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
@@ -1170,6 +1228,7 @@ function moveIndicator() {
 const VIEW_ORDER = ["home", "news", "mods", "shots", "settings"];
 let currentView = "home";
 function showView(v) {
+  if (v === "settings") syncEnhanced();
   const dir = VIEW_ORDER.indexOf(v) >= VIEW_ORDER.indexOf(currentView) ? "enter-r" : "enter-l";
   currentView = v;
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.view === v));
@@ -1343,9 +1402,10 @@ async function backgroundUpdate(u) {
 }
 /** Installe dès que le launcher est libre (pas pendant la préparation ni pendant le jeu). */
 function maybeApplyUpdate() {
-  if (!state.updateReady || state.phase !== "idle" || !$("login").classList.contains("hidden")) return;
-  toast(`La version v${state.updateReady} est prête : le launcher redémarre…`, 2500, "Mise à jour");
-  setTimeout(() => state.phase === "idle" && installUpdate(), 1800);
+  // Elle s'installe toute seule quand on ferme le launcher : il ne disparaît plus pendant qu'on l'utilise.
+  if (!state.updateReady || state.updateNotified) return;
+  state.updateNotified = true;
+  $("upd-status").textContent = `Version actuelle : v${state.info.version} · v${state.updateReady} s'installera à la fermeture du launcher`;
 }
 
 async function installUpdate() {
@@ -1380,7 +1440,7 @@ listen("update-progress", ({ payload }) => {
 });
 
 $("upd-check").addEventListener("click", async () => {
-  if (state.updateDownloading) return toast("La mise à jour se télécharge déjà, elle s'installera toute seule.", 4000, "Mise à jour");
+  if (state.updateDownloading) return toast("La mise à jour se télécharge déjà, elle s'installera à la fermeture du launcher.", 4000, "Mise à jour");
   if (state.update) return installUpdate();
   const u = await checkUpdate(true);
   if (u) toast(`La version v${u.version} est disponible. Clique sur « Installer ».`, 5000, "Mise à jour");
@@ -1501,9 +1561,12 @@ function applyAmbiance() {
   const st = (state.info && state.info.settings) || {};
   const day = st.daytime && st.daytime !== "auto" ? st.daytime : autoDaytime();
   const season = st.season && st.season !== "auto" ? st.season : autoSeason();
-  document.body.dataset.theme = st.theme || "laiton";
-  document.body.className = document.body.className.replace(/\b[ts]-\S+/g, "").trim();
-  document.body.classList.add("t-" + day, "s-" + season);
+  const theme = st.theme || "laiton";
+  if (document.body.dataset.theme !== theme) document.body.dataset.theme = theme;
+  if (!document.body.classList.contains("t-" + day) || !document.body.classList.contains("s-" + season)) {
+    document.body.className = document.body.className.replace(/\b[ts]-\S+/g, "").trim();
+    document.body.classList.add("t-" + day, "s-" + season);
+  }
   const mode = season === "hiver" ? "snow" : season === "halloween" ? "embers" : day === "nuit" ? "fireflies" : season === "automne" ? "leaves" : season === "printemps" ? "petals" : "motes";
   motes.setMode(mode);
 }
@@ -1613,6 +1676,7 @@ document.addEventListener("click", (e) => {
   $("display-size").value = [...$("display-size").options].some((o) => o.value === size) ? size : "0x0";
   $("display-size").disabled = !!s.fullscreen;
   $("discord-rpc").checked = s.discord_rpc !== false;
+  syncEnhanced();
   renderRam();
   $("app-version").textContent = `Launcher v${state.info.version} · N4ssD`;
   renderAccount();

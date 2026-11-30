@@ -201,12 +201,21 @@
   <!-- Réglages -->
   <main id="view-settings" class="view hidden">
     <section class="panel settings">
-      <div class="settings-head">
+      <nav class="set-nav" aria-label="Rubriques des réglages">
         <h2>Réglages</h2>
-        <span class="mono muted" id="app-version"></span>
-      </div>
+        <button class="set-tab active" data-sec="jeu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 10v4M6 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg><span>Jeu</span></button>
+        <button class="set-tab" data-sec="apparence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.6-1 1.1-2-.6-1.1.2-2.5 1.5-2.5H17a3.5 3.5 0 0 0 3.5-3.5"/><circle cx="8" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15.5" cy="8" r="1"/></svg><span>Apparence</span></button>
+        <button class="set-tab" data-sec="son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Son</span></button>
+        <button class="set-tab" data-sec="compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/></svg><span>Compte</span></button>
+        <button class="set-tab" data-sec="avance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><span>Avancé</span></button>
+        <span class="mono muted set-version" id="app-version"></span>
+      </nav>
 
-      <div class="card ram-card">
+      <div class="set-body">
+        <div class="set-sec active" data-sec="jeu">
+          <h3>Jeu</h3>
+          <div class="set-group">
+            <div class="set-row ram-card">
         <div class="ram-top">
           <div class="card-text">
             <strong>Mémoire allouée</strong>
@@ -222,140 +231,145 @@
           <div class="ram-scale mono muted"><span>2 Go</span><span id="ram-max-label">16 Go</span></div>
           <small class="ram-warn hidden" id="ram-warn"></small>
         </div>
-      </div>
+            </div>
+            <div class="set-row stack">
+              <span class="card-text"><strong>Affichage</strong><small class="muted">Taille de la fenêtre de Minecraft au lancement.</small></span>
+              <span class="set-ctrls">
+                <select id="display-mode" class="select" aria-label="Mode d'affichage">
+                  <option value="window">Fenêtré</option>
+                  <option value="fullscreen">Plein écran</option>
+                </select>
+                <select id="display-size" class="select" aria-label="Taille de la fenêtre">
+                  <option value="0x0">Par défaut</option>
+                  <option value="1280x720">720p</option>
+                  <option value="1600x900">900p</option>
+                  <option value="1920x1080">1080p</option>
+                  <option value="2560x1440">1440p</option>
+                </select>
+              </span>
+            </div>
+            <label class="set-row">
+              <span class="card-text"><strong>Réduire le launcher pendant le jeu</strong><small class="muted">Il réapparaît quand tu quittes Minecraft.</small></span>
+              <input id="minimize" type="checkbox" class="switch">
+            </label>
+            <label class="set-row">
+              <span class="card-text"><strong>Java optimisé</strong><small class="muted">Moins de saccades avec beaucoup de mods.</small></span>
+              <input id="opt-java" type="checkbox" class="switch">
+            </label>
+          </div>
+        </div>
 
-      <label class="card row">
-        <span class="card-text">
-          <strong>Réduire le launcher pendant le jeu</strong>
-          <small class="muted">Il réapparaît quand tu quittes Minecraft.</small>
-        </span>
-        <input id="minimize" type="checkbox" class="switch">
-      </label>
+        <div class="set-sec" data-sec="apparence">
+          <h3>Apparence</h3>
+          <div class="set-group">
+            <div class="set-row">
+              <span class="card-text"><strong>Couleur</strong><small class="muted">Couleur principale du launcher.</small></span>
+              <select id="theme" class="select swatches" aria-label="Thème de couleur">
+                <option value="laiton">Laiton</option>
+                <option value="cuivre">Cuivre</option>
+                <option value="nuit">Bleu nuit</option>
+                <option value="emeraude">Émeraude</option>
+              </select>
+            </div>
+            <div class="set-row stack">
+              <span class="card-text"><strong>Saison</strong><small class="muted">Neige, feuilles, pétales… « Auto » suit la date.</small></span>
+              <select id="season" class="select" aria-label="Ambiance de saison">
+                <option value="auto">Auto</option>
+                <option value="hiver">Hiver</option>
+                <option value="printemps">Printemps</option>
+                <option value="ete">Été</option>
+                <option value="automne">Automne</option>
+                <option value="halloween">Halloween</option>
+              </select>
+            </div>
+            <div class="set-row stack">
+              <span class="card-text"><strong>Moment de la journée</strong><small class="muted">Lumière du décor. « Auto » suit l'heure de ton PC.</small></span>
+              <select id="daytime" class="select" aria-label="Moment de la journée">
+                <option value="auto">Auto</option>
+                <option value="matin">Matin</option>
+                <option value="jour">Jour</option>
+                <option value="soir">Soir</option>
+                <option value="nuit">Nuit</option>
+              </select>
+            </div>
+            <div class="set-row">
+              <span class="card-text"><strong>Langue</strong><small class="muted">Langue du launcher.</small></span>
+              <select id="lang" class="select" aria-label="Langue">
+                <option value="fr">Français</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+        </div>
 
-      <div class="card row">
-        <span class="card-text"><strong>Affichage du jeu</strong><small class="muted">Taille de la fenêtre de Minecraft au lancement.</small></span>
-        <span class="btns">
-          <select id="display-mode" class="select" aria-label="Mode d'affichage">
-            <option value="window">Fenêtré</option>
-            <option value="fullscreen">Plein écran</option>
-          </select>
-          <select id="display-size" class="select" aria-label="Taille de la fenêtre">
-            <option value="0x0">Taille par défaut</option>
-            <option value="1280x720">1280 × 720</option>
-            <option value="1600x900">1600 × 900</option>
-            <option value="1920x1080">1920 × 1080</option>
-            <option value="2560x1440">2560 × 1440</option>
-          </select>
-        </span>
-      </div>
+        <div class="set-sec" data-sec="son">
+          <h3>Son</h3>
+          <div class="set-group">
+            <div class="set-row">
+              <span class="card-text"><strong>Effets sonores</strong><small class="muted">Petits sons de bois et de harpe quand tu cliques ou lances le jeu.</small></span>
+              <span class="vol">
+                <input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume des sons">
+                <output id="volume-out" class="mono accent">60 %</output>
+              </span>
+            </div>
+            <div class="set-row">
+              <span class="card-text"><strong>Musique d'ambiance</strong><small class="muted">Musique douce et médiévale, coupée pendant que tu joues.</small></span>
+              <span class="vol">
+                <input id="music-on" type="checkbox" class="switch" aria-label="Musique d'ambiance">
+                <input id="music-volume" type="range" min="0" max="100" step="5" aria-label="Volume de la musique">
+                <output id="music-out" class="mono accent">35 %</output>
+              </span>
+            </div>
+          </div>
+        </div>
 
-      <div class="card row">
-        <span class="card-text"><strong>Apparence</strong><small class="muted">Couleur, saison et moment de la journée (automatiques selon la date et l'heure).</small></span>
-        <span class="btns">
-          <select id="theme" class="select" aria-label="Thème de couleur">
-            <option value="laiton">Laiton</option>
-            <option value="cuivre">Cuivre</option>
-            <option value="nuit">Bleu nuit</option>
-            <option value="emeraude">Émeraude</option>
-          </select>
-          <select id="season" class="select" aria-label="Ambiance de saison">
-            <option value="auto">Saison : auto</option>
-            <option value="hiver">Hiver (neige)</option>
-            <option value="automne">Automne (feuilles)</option>
-            <option value="halloween">Halloween</option>
-            <option value="printemps">Printemps (pétales)</option>
-            <option value="ete">Été</option>
-          </select>
-          <select id="daytime" class="select" aria-label="Moment de la journée">
-            <option value="auto">Heure : auto</option>
-            <option value="matin">Matin</option>
-            <option value="jour">Jour</option>
-            <option value="soir">Soir</option>
-            <option value="nuit">Nuit</option>
-          </select>
-        </span>
-      </div>
+        <div class="set-sec" data-sec="compte">
+          <h3>Compte</h3>
+          <div class="set-group">
+            <div class="set-row">
+              <span class="card-text"><strong>Compte Minecraft</strong><small class="muted" id="settings-account">Non connecté</small></span>
+              <span class="set-ctrls">
+                <button class="ghost" id="add-account">Ajouter un compte</button>
+                <button class="ghost danger" id="logout">Se déconnecter</button>
+              </span>
+            </div>
+            <label class="set-row">
+              <span class="card-text"><strong>Statut Discord</strong><small class="muted">Affiche « Joue sur … » sur ton profil Discord pendant que tu joues.</small></span>
+              <input id="discord-rpc" type="checkbox" class="switch">
+            </label>
+          </div>
+        </div>
 
-      <div class="card row">
-        <span class="card-text"><strong>Effets sonores</strong><small class="muted">Petits sons de bois et de harpe quand tu cliques ou lances le jeu.</small></span>
-        <span class="vol">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
-          <input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume des sons">
-          <output id="volume-out" class="mono accent">60 %</output>
-        </span>
-      </div>
-
-      <div class="card row">
-        <span class="card-text"><strong>Musique d'ambiance</strong><small class="muted">Musique douce et médiévale dans le launcher, coupée pendant que tu joues.</small></span>
-        <span class="vol">
-          <input id="music-on" type="checkbox" class="switch" aria-label="Musique d'ambiance">
-          <input id="music-volume" type="range" min="0" max="100" step="5" aria-label="Volume de la musique">
-          <output id="music-out" class="mono accent">35 %</output>
-        </span>
-      </div>
-
-      <label class="card row">
-        <span class="card-text">
-          <strong>Java optimisé</strong>
-          <small class="muted">Réglages de mémoire éprouvés pour moins de saccades avec beaucoup de mods.</small>
-        </span>
-        <input id="opt-java" type="checkbox" class="switch">
-      </label>
-
-      <label class="card row">
-        <span class="card-text">
-          <strong>Statut Discord</strong>
-          <small class="muted">Affiche « Joue sur … » sur ton profil Discord pendant que tu joues.</small>
-        </span>
-        <input id="discord-rpc" type="checkbox" class="switch">
-      </label>
-
-      <div class="card row">
-        <span class="card-text"><strong>Langue</strong><small class="muted">Langue du launcher.</small></span>
-        <select id="lang" class="select" aria-label="Langue">
-          <option value="fr">Français</option>
-          <option value="en">English</option>
-        </select>
-      </div>
-
-      <div class="card row">
-        <span class="card-text"><strong>Réparer l'installation</strong><small class="muted">Le jeu ne se lance pas ? Vérifie et retélécharge les fichiers abîmés (Java, Minecraft, NeoForge, mods).</small></span>
-        <button class="ghost" id="repair">Réparer</button>
-      </div>
-
-      <div class="card row">
-        <span class="card-text"><strong>Aide</strong><small class="muted">Revoir la présentation du launcher ou le règlement du serveur.</small></span>
-        <span class="btns">
-          <button class="ghost" id="tour-again">Revoir la visite guidée</button>
-          <button class="ghost hidden" id="rules-again">Revoir le règlement</button>
-        </span>
-      </div>
-
-      <div class="card row">
-        <span class="card-text"><strong>Dossiers</strong><small class="muted">Captures d'écran, mods, journaux…</small></span>
-        <span class="btns">
-          <button class="ghost" data-folder="jeu">Dossier du jeu</button>
-          <button class="ghost" data-folder="logs">Journaux</button>
-        </span>
-      </div>
-
-      <div class="card row">
-        <span class="card-text">
-          <strong>Mise à jour du launcher</strong>
-          <small class="muted" id="upd-status">Version actuelle : —</small>
-        </span>
-        <span class="btns">
-          <label class="auto-toggle"><input id="upd-auto" type="checkbox" class="switch"><span>Automatique</span></label>
-          <button class="ghost" id="upd-check">Rechercher</button>
-        </span>
-      </div>
-
-      <div class="card row">
-        <span class="card-text"><strong>Compte</strong><small class="muted" id="settings-account">Non connecté</small></span>
-        <span class="btns">
-          <button class="ghost" id="add-account">Ajouter un compte</button>
-          <button class="ghost danger" id="logout">Se déconnecter</button>
-        </span>
+        <div class="set-sec" data-sec="avance">
+          <h3>Avancé</h3>
+          <div class="set-group">
+            <div class="set-row">
+              <span class="card-text"><strong>Mise à jour du launcher</strong><small class="muted" id="upd-status">Version actuelle : —</small></span>
+              <span class="set-ctrls">
+                <label class="auto-toggle"><input id="upd-auto" type="checkbox" class="switch"><span>Automatique</span></label>
+                <button class="ghost" id="upd-check">Rechercher</button>
+              </span>
+            </div>
+            <div class="set-row">
+              <span class="card-text"><strong>Réparer l'installation</strong><small class="muted">Le jeu ne se lance pas ? Vérifie et retélécharge les fichiers abîmés.</small></span>
+              <button class="ghost" id="repair">Réparer</button>
+            </div>
+            <div class="set-row">
+              <span class="card-text"><strong>Dossiers</strong><small class="muted">Captures d'écran, mods, journaux…</small></span>
+              <span class="set-ctrls">
+                <button class="ghost" data-folder="jeu">Dossier du jeu</button>
+                <button class="ghost" data-folder="logs">Journaux</button>
+              </span>
+            </div>
+            <div class="set-row">
+              <span class="card-text"><strong>Aide</strong><small class="muted">Revoir la présentation du launcher ou le règlement du serveur.</small></span>
+              <span class="set-ctrls">
+                <button class="ghost" id="tour-again">Visite guidée</button>
+                <button class="ghost hidden" id="rules-again">Règlement</button>
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>

@@ -2,6 +2,18 @@
    Tout texte affiché est traduit automatiquement s'il figure dans EN ou correspond à une règle de RULES. */
 const i18n = (() => {
   const EN = {
+    // Réglages (rubriques)
+    "Jeu": "Game", "Apparence": "Appearance", "Son": "Sound", "Compte": "Account", "Avancé": "Advanced", "Rubriques des réglages": "Settings sections",
+    "Affichage": "Display", "Fenêtré": "Windowed", "Plein écran": "Fullscreen", "Par défaut": "Default", "Java optimisé": "Optimized Java",
+    "Moins de saccades avec beaucoup de mods.": "Less stutter with lots of mods.", "Couleur": "Color", "Couleur principale du launcher.": "Main launcher color.",
+    "Laiton": "Brass", "Cuivre": "Copper", "Bleu nuit": "Night blue", "Émeraude": "Emerald",
+    "Saison": "Season", "Neige, feuilles, pétales… « Auto » suit la date.": "Snow, leaves, petals… “Auto” follows the date.",
+    "Moment de la journée": "Time of day", "Lumière du décor. « Auto » suit l'heure de ton PC.": "Scene lighting. “Auto” follows your PC clock.",
+    "Auto": "Auto", "Hiver": "Winter", "Printemps": "Spring", "Automne": "Autumn", "Matin": "Morning", "Jour": "Day", "Soir": "Evening", "Nuit": "Night",
+    "Musique douce et médiévale, coupée pendant que tu joues.": "Soft medieval music, muted while you play.",
+    "Compte Minecraft": "Minecraft account", "Visite guidée": "Guided tour", "Règlement": "Rules",
+    "Le jeu ne se lance pas ? Vérifie et retélécharge les fichiers abîmés.": "Game won't start? Checks and re-downloads damaged files.",
+    "La mise à jour se télécharge déjà, elle s'installera à la fermeture du launcher.": "The update is already downloading, it will install when you close the launcher.",
     // Navigation / barre du haut
     "Accueil": "Home", "Nouveautés": "News", "Mods": "Mods", "Captures": "Screenshots", "Réglages": "Settings",
     "Se connecter": "Sign in", "Navigation": "Navigation", "Réduire": "Minimize", "Agrandir": "Maximize", "Fermer": "Close",
@@ -103,7 +115,7 @@ const i18n = (() => {
     [/^(\d+) mods? sur le serveur(.*)$/, (m, n, rest) => `${n} mod${n > 1 ? "s" : ""} on the server` + rest.replace(/(\d+) nouveaux?/, "$1 new").replace(/(\d+) mis à jour/, "$1 updated")],
     [/^(\d+) mises? à jour$/, (m, n) => `${n} update${n > 1 ? "s" : ""}`],
     [/^(\d+) captures? · appuie sur F2 en jeu pour en prendre$/, (m, n) => `${n} screenshot${n > 1 ? "s" : ""} · press F2 in game to take more`],
-    [/^Version actuelle : (v[^ ]+) · (.+)$/, (m, v, rest) => `Current version: ${v} · ` + ({ "recherche…": "checking…", "à jour": "up to date", "vérification impossible": "couldn't check" }[rest] || rest.replace(/nouvelle version (v[^ ]+) disponible/, "new version $1 available").replace(/téléchargement de (v[^ ]+)…/, "downloading $1…").replace(/téléchargement… /, "downloading… ").replace(/(v[^ ]+) prête à installer/, "$1 ready to install"))],
+    [/^Version actuelle : (v[^ ]+) · (.+)$/, (m, v, rest) => `Current version: ${v} · ` + ({ "recherche…": "checking…", "à jour": "up to date", "vérification impossible": "couldn't check" }[rest] || rest.replace(/nouvelle version (v[^ ]+) disponible/, "new version $1 available").replace(/téléchargement de (v[^ ]+)…/, "downloading $1…").replace(/téléchargement… /, "downloading… ").replace(/(v[^ ]+) prête à installer/, "$1 ready to install").replace(/(v[^ ]+) s'installera à la fermeture du launcher/, "$1 will install when you close the launcher"))],
     [/^Version actuelle : —$/, "Current version: —"],
     [/^NOUVEAUTÉS v(.+)$/, "NEWS v$1"],
     [/^Prochain vote dans (.+)$/, "Next vote in $1"],

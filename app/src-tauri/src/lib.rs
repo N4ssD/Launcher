@@ -561,6 +561,18 @@ pub fn run() {
             remove_account,
             get_stats
         ])
+        // Une mise à jour prête s'installe à la fermeture, sans rouvrir le launcher :
+        // il ne disparaît plus d'un coup pendant qu'on l'utilise.
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { .. } = event {
+                let state = window.state::<AppState>();
+                let pending = state.pending_update.lock().unwrap().take();
+                if let Some((update, bytes)) = pending {
+                    let _ = window.hide();
+                    let _ = update.restart_after_install(false).install(bytes);
+                }
+            }
+        })
         .run(tauri::generate_context!())
         .expect("erreur au démarrage du launcher");
 }
