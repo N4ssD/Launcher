@@ -140,7 +140,10 @@ where
     F: Fn(usize, usize) + Send + Sync + 'static,
 {
     let todo: Vec<Job> = tokio::task::spawn_blocking(move || {
-        jobs.into_iter().filter(|j| j.needed(strict)).collect()
+        // Un même fichier peut être demandé plusieurs fois (sons/textures identiques de Minecraft) :
+        // on ne le télécharge qu'une fois, sinon deux téléchargements se marchent dessus.
+        let mut seen = std::collections::HashSet::new();
+        jobs.into_iter().filter(|j| seen.insert(j.path.clone())).filter(|j| j.needed(strict)).collect()
     })
     .await?;
     let total = todo.len();
