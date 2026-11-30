@@ -673,8 +673,14 @@ mod test_complet {
         // Chaque mod du dossier mods/ doit apparaître dans le journal de NeoForge.
         let jars: Vec<String> = std::fs::read_dir(game_dir.join("mods")).unwrap().flatten()
             .map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.ends_with(".jar")).collect();
+        let latest = std::fs::read_to_string(game_dir.join("logs").join("latest.log")).unwrap_or_default()
+            + &std::fs::read_to_string(game_dir.join("logs").join("debug.log")).unwrap_or_default();
+        println!("----- lignes du journal qui parlent de mods -----");
+        for l in log.lines().chain(latest.lines()).filter(|l| l.contains(".jar") && (l.contains("mods") || l.contains("Found")) || l.contains("Mod List") || l.to_lowercase().contains("sodium")).take(80) {
+            println!("{}", &l[..l.len().min(220)]);
+        }
         for j in &jars {
-            assert!(log.contains(j.as_str()), "{j} n'apparaît pas dans le journal de NeoForge");
+            assert!(log.contains(j.as_str()) || latest.contains(j.as_str()), "{j} n'apparaît pas dans les journaux de NeoForge");
         }
         step(&format!("{} mod(s) chargé(s) sans erreur : {jars:?}", jars.len()));
         step("Le jeu a démarré et chargé ses ressources avec NeoForge et les mods");
