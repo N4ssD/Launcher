@@ -23,7 +23,12 @@
   <!-- Barre de titre (déplaçable) -->
   <header class="top rise" style="--d:0ms" data-tauri-drag-region>
     <div class="brand" data-tauri-drag-region>
-      <svg class="brand-gear" viewBox="-50 -50 100 100" aria-hidden="true"><g id="brand-gear"></g></svg>
+      <svg class="brand-logo" viewBox="-150 -150 300 300" aria-hidden="true">
+        <defs><linearGradient id="bl-br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc96"/><stop offset=".5" stop-color="#c8962e"/><stop offset="1" stop-color="#8a5a1a"/></linearGradient></defs>
+        <g id="brand-ring"><circle r="128" fill="none" stroke="url(#bl-br)" stroke-width="28" stroke-dasharray="18 15.51"/></g>
+        <circle r="110" fill="#2a1d12" stroke="url(#bl-br)" stroke-width="10"/>
+        <text y="42" text-anchor="middle" class="logo-l" fill="url(#bl-br)">L</text>
+      </svg>
       <span id="brand-name" data-tauri-drag-region>Chargement…</span>
     </div>
     <nav class="tabs" aria-label="Navigation">
@@ -456,7 +461,12 @@
 
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="splash" class="splash" aria-hidden="true">
-  <div class="splash-stage" id="splash-stage"></div>
+  <div class="splash-stage" id="splash-stage">
+    <div class="sl-ring"><svg viewBox="-150 -150 300 300"><defs><linearGradient id="sl-br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc96"/><stop offset=".5" stop-color="#c8962e"/><stop offset="1" stop-color="#8a5a1a"/></linearGradient></defs><circle r="128" fill="none" stroke="url(#sl-br)" stroke-width="28" stroke-dasharray="18 15.51"/></svg></div>
+    <div class="sl-core"><svg viewBox="-150 -150 300 300"><defs><linearGradient id="sc-br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc96"/><stop offset=".5" stop-color="#c8962e"/><stop offset="1" stop-color="#8a5a1a"/></linearGradient></defs>
+      <circle r="110" fill="#2a1d12" stroke="url(#sc-br)" stroke-width="10"/><circle r="84" fill="none" stroke="#c8962e" stroke-width="2" opacity=".6"/>
+      <text y="42" text-anchor="middle" class="logo-l" fill="url(#sc-br)">L</text></svg></div>
+  </div>
   <span class="splash-name" id="splash-name"></span>
 </div>
 <div id="sparks" class="sparks" aria-hidden="true"></div>

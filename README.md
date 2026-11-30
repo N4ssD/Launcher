@@ -6,7 +6,7 @@ Il connecte le joueur avec son compte Microsoft, installe tout seul Java, Minecr
 
 ## Télécharger
 
-Dans l'onglet **Releases** du dépôt, prends le dernier **TonServeurSetup.exe**.
+Dans l'onglet **Releases** du dépôt, prends le dernier **LaitoniaSetup.exe**.
 
 > Windows peut afficher « Windows a protégé votre ordinateur », car l'exe n'est pas signé (un certificat de signature est payant). Clique sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 
@@ -24,7 +24,7 @@ Ne mets dans `modpack/mods/` que les mods utiles côté client (pas les mods uni
 
 ```json
 {
-  "name": "TonServeur",
+  "name": "Laitonia",
   "address": "play.monserveur.fr",
   "minecraft": "1.21.1",
   "neoforge": "latest",
@@ -60,7 +60,7 @@ Une modification de ce fichier est visible dans le launcher sans recompiler l'ex
 ```
 
 - `links` : affiche des boutons Discord et Site en haut du launcher (laisse vide pour les masquer).
-- `discord_app_id` : active le statut « Joue sur TonServeur » sur Discord. Crée une application sur https://discord.com/developers/applications, copie son **Application ID**, puis dans **Rich Presence › Art Assets**, ajoute une image nommée `logo`. Le bouton « Rejoindre le serveur » de ce statut utilise le lien Discord ci-dessus.
+- `discord_app_id` : active le statut « Joue sur Laitonia » sur Discord. Crée une application sur https://discord.com/developers/applications, copie son **Application ID**, puis dans **Rich Presence › Art Assets**, ajoute une image nommée `logo`. Le bouton « Rejoindre le serveur » de ce statut utilise le lien Discord ci-dessus.
 - `optional` : les mods que chaque joueur peut activer dans l'onglet **Mods**. Ils sont téléchargés depuis Modrinth (`modrinth` = l'identifiant dans l'adresse de la page, par ex. modrinth.com/mod/**xaeros-minimap**), donc tu n'as pas à les héberger. `dir` : `mods` (par défaut), `shaderpacks` ou `resourcepacks`. `requires` : les autres mods optionnels nécessaires, activés automatiquement avec lui. Si un mod n'existe pas pour ta version de Minecraft, il apparaît comme « Pas disponible ».
 
 ### Bannière d'événement
@@ -138,7 +138,7 @@ Garde ce fichier précieusement et ne le partage avec personne : sans lui, tu ne
 
 ## Changer le nom du launcher
 
-Remplace « TonServeur » par le nom voulu à deux endroits :
+Le launcher s’appelle « Laitonia ». Pour changer le nom, modifie-le à deux endroits :
 
 - dans `app/src-tauri/tauri.conf.json` (`productName` et `title`) ;
 - dans `modpack/pack.json` (`name`).

@@ -116,7 +116,7 @@ function buildMachine() {
   buildGauge(big);
   // Petits engrenages d'interface
   kin.icons = [
-    { g: buildGear($("brand-gear"), 10, 7.4, "brass").g, rate: 0.6 },
+    { g: $("brand-ring"), rate: 0.6 },
     { g: buildGear($("play-gear"), 10, 7.4, "dark").g, rate: -1.8, play: true },
     { g: buildGear($("modal-gear"), 10, 7.4, "brass").g, rate: 2.5, fixed: true },
   ];
@@ -1521,27 +1521,6 @@ function runSplash() {
   };
   try { sfx.warm(); } catch {}
   if (reduceMotion) return reveal();
-  const stage = $("splash-stage");
-  const css = getComputedStyle(document.body);
-  // Chaque engrenage est un élément à part que la carte graphique fait tourner : reste fluide même si le reste travaille.
-  const gear = (N, m, cx, cy, cls, color, delay, rot) => {
-    const R = (m * N) / 2, ro = R + m * 0.95, ri = R - m * 1.15, st = (2 * Math.PI) / N, size = (ro + 4) * 2;
-    const wrap = document.createElement("div");
-    wrap.className = "sg-wrap " + cls;
-    Object.assign(wrap.style, { width: size + "px", height: size + "px", left: cx - size / 2 + "px", top: cy - size / 2 + "px" });
-    const svg = el("svg", { viewBox: `${-size / 2} ${-size / 2} ${size} ${size}` }, null);
-    const g = el("g", rot ? { transform: `rotate(${rot})` } : {}, svg);
-    const pts = [];
-    for (let i = 0; i < N; i++) for (const [r, o] of [[ri, -0.29], [ro, -0.16], [ro, 0.16], [ri, 0.29]]) pts.push(`${(r * Math.cos(i * st + o * st)).toFixed(2)},${(r * Math.sin(i * st + o * st)).toFixed(2)}`);
-    el("path", { d: "M" + pts.join(" L") + " Z", fill: "none", stroke: color, "stroke-width": 2.4, pathLength: 1, style: `animation-delay:${delay}s` }, g);
-    el("circle", { r: R * 0.42, fill: "none", stroke: color, "stroke-width": 2, pathLength: 1, style: `animation-delay:${delay + 0.1}s` }, g);
-    el("rect", { x: -R * 0.12, y: -R * 0.12, width: R * 0.24, height: R * 0.24, fill: "none", stroke: color, "stroke-width": 2, pathLength: 1, style: `animation-delay:${delay + 0.18}s` }, g);
-    wrap.appendChild(svg);
-    stage.appendChild(wrap);
-    return R;
-  };
-  const R1 = gear(16, 9, 110, 90, "sg1", css.getPropertyValue("--gear-a").trim() || "#F2C35B", 0, 0);
-  gear(10, 9, 110 + R1 + 45 + 1, 90, "sg2", css.getPropertyValue("--gear-b").trim() || "#F08A55", 0.08, 18);
   $("splash-name").textContent = lsGet("nom-serveur") || "";
   // Le launcher se dessine derrière l'écran d'ouverture un peu avant sa disparition : pas d'à-coup au fondu.
   setTimeout(() => document.body.classList.add("splash-prep"), 1500);
