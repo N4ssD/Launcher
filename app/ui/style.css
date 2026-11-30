@@ -645,3 +645,17 @@ body.splashing .app *, body.splashing .app, body.splashing .bgimg, body.splashin
   .brand > span:last-child { display: none; }
   #account-name { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* Caisses sur le tapis : une par étape, elles avancent puis s'empilent au bout */
+.belt-wrap:has(.crate.show) { margin-top: 12px; }
+.crates { position: absolute; left: 11px; right: 11px; bottom: 100%; height: 15px; pointer-events: none; }
+.crate { position: absolute; bottom: 1px; width: 15px; height: 13px; border-radius: 2px; background: #B98A50; border: 1.5px solid #6B4423;
+  box-shadow: inset 0 0 0 2px rgba(255,220,160,.25); transform: translateX(-50%) scale(.6); opacity: 0;
+  transition: left .35s linear, opacity .3s ease, transform .3s var(--ease), background-color .3s, border-color .3s; }
+.crate::after { content: ""; position: absolute; left: 1px; right: 1px; top: 50%; height: 1.5px; background: #6B4423; transition: background-color .3s; }
+.crate.show { opacity: 1; transform: translateX(-50%) scale(1); }
+.crate.done { background: var(--green); border-color: #3E7A40; }
+.crate.done::after { background: #3E7A40; }
+.status-foot { display: flex; justify-content: space-between; gap: 10px; min-width: 0; }
+.status-foot #status-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#status-count { flex-shrink: 0; }

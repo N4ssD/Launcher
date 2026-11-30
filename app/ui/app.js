@@ -236,6 +236,44 @@ function setBelt(value, moving) {
   if (value >= 0) f.style.width = `calc((100% - 22px) * ${value})`;
 }
 
+/* Étapes du lancement : une caisse chacune. Le poids donne la part de la barre (Minecraft est le plus long). */
+const STAGES = [["pack", 4], ["minecraft", 30], ["java", 18], ["neoforge", 22], ["mods", 20], ["lancement", 6]];
+const STAGE_ALIAS = { compte: "lancement" };
+const STAGE_TOTAL = STAGES.reduce((s, x) => s + x[1], 0);
+let runStage = -1;
+
+/** si = étape en cours (-1 : rien), p = avancement dans l'étape, done = tout est fini. */
+function setCrates(si, p, done) {
+  const box = $("crates");
+  if (!box.children.length) box.innerHTML = STAGES.map(() => '<div class="crate"></div>').join("");
+  const n = STAGES.length, finished = done ? n : Math.max(0, si);
+  [...box.children].forEach((c, i) => {
+    const isDone = i < finished, cur = !done && i === si;
+    c.classList.toggle("show", isDone || cur);
+    c.classList.toggle("done", isDone);
+    // Finies : empilées au bout du tapis. En cours : avance de gauche à droite.
+    c.style.left = (isDone ? 97 - (finished - 1 - i) * 3.6 : cur ? 3 + p * 82 : 0) + "%";
+  });
+  $("status-count").textContent = si < 0 && !done ? "" : `${finished} / ${n}`;
+}
+
+/** Barre globale : se remplit une seule fois de 0 à 100 %, à travers toutes les étapes. */
+function stageProgress(stage, value) {
+  const id = STAGE_ALIAS[stage] || stage;
+  const idx = STAGES.findIndex((s) => s[0] === id);
+  if (idx < 0) return null;
+  runStage = Math.max(runStage, idx);
+  const p = idx < runStage ? 1 : value >= 0 ? value : 0;
+  const before = STAGES.slice(0, runStage).reduce((s, x) => s + x[1], 0);
+  return { si: runStage, p, g: Math.min(1, (before + STAGES[runStage][1] * p) / STAGE_TOTAL) };
+}
+
+function startRun() {
+  runStage = -1;
+  setCrates(-1, 0, false);
+  setBelt(0, true);
+}
+
 function setStatus(title, sub, pct) {
   $("status-title").textContent = title;
   $("status-sub").textContent = sub || "";
@@ -348,6 +386,7 @@ async function loadPack() {
       ul.appendChild(li);
     });
     if (state.phase === "idle") {
+      setCrates(-1, 0, false);
       if (r.pending_files > 0) {
         setStatus("Mise à jour disponible", `${r.pending_files} fichier(s) · ${mb(r.pending_bytes)} · faite automatiquement au lancement`, "");
         setBelt(0, false);
@@ -413,7 +452,7 @@ $("play").addEventListener("click", async () => {
   state.phase = "busy";
   renderPlay();
   setStatus("Préparation…", "", "");
-  setBelt(-1, true);
+  startRun();
   try {
     await invoke("play");
   } catch (e) {
@@ -430,9 +469,11 @@ function backToIdle() {
 }
 
 listen("progress", ({ payload }) => {
-  const pct = payload.value >= 0 ? Math.round(payload.value * 100) + " %" : "";
-  setStatus(payload.label, stageHint(payload.stage), pct);
-  setBelt(payload.value, true);
+  const r = stageProgress(payload.stage, payload.value);
+  if (!r) return;
+  setStatus(payload.label, stageHint(payload.stage), Math.round(r.g * 100) + " %");
+  setBelt(r.g, true);
+  setCrates(r.si, r.p, false);
 });
 
 function stageHint(stage) {
@@ -450,8 +491,9 @@ function stageHint(stage) {
 listen("launched", () => {
   state.phase = "ingame";
   renderPlay();
-  setStatus("Minecraft est lancé", "Connexion automatique au serveur", "");
+  setStatus("Minecraft est lancé", "Connexion automatique au serveur", "100 %");
   setBelt(1, false);
+  setCrates(0, 0, true);
   sparks();
   sfx.chime();
   sfx.music(false);
@@ -1236,7 +1278,7 @@ $("repair").addEventListener("click", async () => {
   state.phase = "busy";
   renderPlay();
   setStatus("Préparation…", "", "");
-  setBelt(-1, true);
+  startRun();
   try { await invoke("repair"); } catch (e) { backToIdle(); toast(String(e)); }
 });
 listen("repair-done", () => {
