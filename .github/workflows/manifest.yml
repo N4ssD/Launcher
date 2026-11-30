@@ -38,4 +38,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Modpack : manifeste mis à jour"
-          git push
+          # Si quelqu'un a poussé entre-temps, on se remet à jour et on réessaie.
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase -X theirs || exit 1
+          done
+          exit 1

@@ -197,3 +197,69 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
+
+#[cfg(test)]
+mod manifest_tests {
+    /// Manifeste produit par scripts/gen_manifest.py (mod normal, nom avec espaces, .jar abîmé, config).
+    const EXEMPLE: &str = r#"{
+  "version": "2e57925bb2",
+  "files": [
+    {
+      "path": "config/create-client.toml",
+      "sha1": "86eda770a6060824b090dd4df091e3bd4121279c",
+      "size": 3,
+      "url": "https://raw.githubusercontent.com/N4ssD/Launcher/main/modpack/config/create-client.toml"
+    },
+    {
+      "path": "mods/create-1.21.1-6.0.4.jar",
+      "sha1": "31ecfa49d9e046d23a3043e288ddc4490a8537b8",
+      "size": 1462,
+      "url": "https://raw.githubusercontent.com/N4ssD/Launcher/main/modpack/mods/create-1.21.1-6.0.4.jar",
+      "mod": {
+        "id": "create",
+        "name": "Create",
+        "version": "6.0.4",
+        "description": "Engrenages et machines",
+        "authors": "",
+        "icon": "https://raw.githubusercontent.com/N4ssD/Launcher/main/modpack/meta/icons/create.png",
+        "status": ""
+      }
+    },
+    {
+      "path": "mods/mon mod (v2).jar",
+      "sha1": "e5ce3433020b5f24ac679f19ebeb9cf7cb60d7c7",
+      "size": 259,
+      "url": "https://raw.githubusercontent.com/N4ssD/Launcher/main/modpack/mods/mon%20mod%20%28v2%29.jar",
+      "mod": {
+        "id": "",
+        "name": "mon mod (v2)",
+        "version": "",
+        "description": "",
+        "authors": "",
+        "status": "updated"
+      }
+    },
+    {
+      "path": "mods/pas-un-zip.jar",
+      "sha1": "76272dc4faf660733711f58c736830d27159fb55",
+      "size": 4,
+      "url": "https://raw.githubusercontent.com/N4ssD/Launcher/main/modpack/mods/pas-un-zip.jar",
+      "mod": {
+        "id": "",
+        "name": "pas-un-zip",
+        "version": "",
+        "description": "",
+        "authors": "",
+        "status": ""
+      }
+    }
+  ]
+}"#;
+
+    #[test]
+    fn lit_le_manifeste_du_script() {
+        let m: super::Manifest = serde_json::from_str(EXEMPLE).expect("manifest.json lisible");
+        assert_eq!(m.files.len(), 4);
+        assert!(m.files.iter().any(|f| f.info.as_ref().map(|i| i["name"] == "Create").unwrap_or(false)));
+    }
+}

@@ -63,8 +63,10 @@ def mod_info(path: Path, base: str):
     """Lit META-INF/neoforge.mods.toml (ou mods.toml / fabric.mod.json) dans un .jar."""
     try:
         z = zipfile.ZipFile(path)
-    except zipfile.BadZipFile:
-        return None
+    except (zipfile.BadZipFile, OSError):
+        # Fichier abîmé ou pas vraiment un .jar : on le garde dans la liste sans planter.
+        print(f"Attention : {path.name} n'est pas un .jar lisible", file=sys.stderr)
+        return {"id": "", "name": path.stem, "version": "", "description": "", "authors": ""}
     with z:
         names = set(z.namelist())
         info = None

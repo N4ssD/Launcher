@@ -1077,6 +1077,18 @@ function endTour() {
 }
 $("tour-next").addEventListener("click", () => { if (++tourIdx >= tourSteps.length) return endTour(); showTourStep(); });
 $("tour-skip").addEventListener("click", endTour);
+
+/** Échap ferme la fenêtre ouverte du dessus (le règlement seulement s'il est déjà accepté). */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const open = (id) => !$(id).classList.contains("hidden");
+  if (open("acc-menu")) return toggleAccMenu(false);
+  for (const [id, btn] of [["lightbox", "lightbox-close"], ["crash", "crash-close"], ["votes", "votes-close"], ["login", "login-close"]]) {
+    if (open(id)) return $(btn).click();
+  }
+  if (open("tour")) return endTour();
+  if (open("rules") && !rulesPending()) return $("rules").classList.add("hidden");
+});
 $("tour-again").addEventListener("click", () => setTimeout(startTour, 200));
 addEventListener("resize", () => { if (!$("tour").classList.contains("hidden")) showTourStep(); });
 

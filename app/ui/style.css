@@ -629,3 +629,19 @@ body.splashing .app *, body.splashing .app, body.splashing .bgimg, body.splashin
 .gauge text { font-family: var(--mono); }
 .gauge .gauge-needle { transition: none; }
 .hero.spinning .gauge .gauge-red { animation: blink 1.6s ease-in-out infinite; }
+
+/* Petite fenêtre : la barre du haut se resserre au lieu de faire passer les onglets sous les boutons */
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); }
+.brand { min-width: 0; overflow: hidden; white-space: nowrap; }
+.brand > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.top-right { min-width: max-content; }
+@media (max-width: 1120px) {
+  .top { gap: 10px; }
+  .tab { padding: 8px 11px; font-size: 13.5px; }
+  .tab svg { display: none; }
+  .top-right { gap: 8px; }
+}
+@media (max-width: 1000px) {
+  .brand > span:last-child { display: none; }
+  #account-name { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
